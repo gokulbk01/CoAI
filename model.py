@@ -1,17 +1,19 @@
-from groq import Groq
-from keys import groq
-client = Groq(
-    api_key= groq,
-)
+from keys import gemini_key
+from google import genai
+from google.genai import types
+import pathlib
 
-chat_completion = client.chat.completions.create(
-    messages=[
-        {
-            "role": "user",
-            "content": "What is 2+2",
-        }
-    ],
-    model="llama-3.3-70b-versatile",
-)
+client = genai.Client(api_key=gemini_key)
+# Retrieve and encode the PDF byte
+filepath = pathlib.Path('Gokul_Resume.pdf')
 
-print(chat_completion.choices[0].message.content)
+prompt = "Summarize this document"
+response = client.models.generate_content(
+  model="gemini-2.5-flash",
+  contents=[
+      types.Part.from_bytes(
+        data=filepath.read_bytes(),
+        mime_type='application/pdf',
+      ),
+      prompt])
+print(response.text)
